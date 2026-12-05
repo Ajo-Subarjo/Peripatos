@@ -1,37 +1,61 @@
 from DB import wild_by_id
 from pages.wildex import build_wildex_view
 from pages.detailview import build_detail_view
+from pages.journal import build_journal_view
+
 
 import component
 
 
 
-home = None
-
+home = {
+    "home": any,
+    "home_key": "",
+}
+key = "wildex"
 
 def refresh_page(e=None):
-    global home
+    global home, key
     print("refresh, route =", component.page.route)
+
     page = component.page
     # component.page.views.clear()
 
-    if home is None:
-        home = build_wildex_view()         
+
+    if page.route.startswith("/Journal"):
+       key = "journal"
+    elif page.route.startswith("/Wildex"):
+        key = "wildex"
+
+    if home is None or home["home_key"] != key:
+        if key == "wildex":
+            home["home"] = build_wildex_view()
+        elif key == "journal":
+            home["home"] = build_journal_view()
+
+        home["home_key"] = key
 
     if not page.views or page.views[0] is not home:
         page.views.clear()
-        page.views.append(home)
+        page.views.append(home["home"])
 
     del page.views[1:]
 
     result = component.extract_data(page.route)
-    
-    if result is not None:
-        region, wid = result
-        wild = wild_by_id(region, wid)
 
-        if wild:
-            component.page.views.append(build_detail_view([region, wild]))
+    if page.route.startswith("/Wildex"):
+
+        if result is not None:
+            region, wid = result
+            wild = wild_by_id(region, wid)
+
+            if wild:
+                component.page.views.append(build_detail_view([region, wild]))
+
+    elif page.route.startswith("/Journal"):
+
+        component.page.views.append(build_journal_view())
+
 
     component.page.update()
 

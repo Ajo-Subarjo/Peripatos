@@ -1,38 +1,20 @@
 import flet as ft
 import component
-from DB import get_grouped, get_regions
+from DB import get_wild_grouped, get_wild_regions
 
 region_visible = []
-regions_sections = []
+region_sections = []
 is_filter_list_open = False
 
 def build_wildex_view():
 
     component.page.views.clear()
     
-    grouped = get_grouped()
+    grouped = get_wild_grouped()
 
-    filter_box = ft.Container(
-        padding=8,
 
-        border_radius=8,
-        bgcolor="#Ffffff",
+    filter_box = component.build_filter_box(get_wild_grouped(),get_wild_regions(), on_filter_region_selected)
 
-        opacity=0,
-        scale=0,
-        animate_opacity=ft.Animation(200, ft.AnimationCurve.EASE_IN_OUT_SINE),
-        animate_scale=ft.Animation(250, ft.AnimationCurve.EASE_IN_OUT_SINE),
-
-        content=ft.Column(
-            tight=True,
-            height=min(len(grouped) * 50, 150),
-            margin=ft.Margin(0,0,0,20),
-            # scroll=ft.ScrollMode.AUTO,
-            controls=[
-                build_region_list_filter_button(),
-            ]
-        )
-    )
 
     def toggle_filter():
         global is_filter_list_open
@@ -44,7 +26,7 @@ def build_wildex_view():
 
         component.page.update()
 
-    regions_sections.clear()
+    region_sections.clear()
 
     
     for region_name, wilds in grouped.items():
@@ -56,7 +38,7 @@ def build_wildex_view():
             cards.append(build_card(region_name, wild)) 
 
 
-        regions_sections.append(
+        region_sections.append(
             ft.Column(
                 margin= ft.Margin(0,15,0,0),
                 data=region_name,
@@ -106,7 +88,7 @@ def build_wildex_view():
                                 ft.ListView(
                                     expand=True,
                                     spacing=4,
-                                    controls=regions_sections
+                                    controls=region_sections
                                 ),
                                 ft.Container(
                                     width=150,
@@ -137,74 +119,48 @@ def build_wildex_view():
 
 
 
-def build_region_list_filter_button():
-
-    menu_items = []
-
-    for region in get_regions():
-
-        menu_items.append(
-            ft.Container(
-                content = ft.Text(region.replace("_", " ").title()),
-                data=region,
-                bgcolor= "#292929",
-                border_radius=8,
-                padding=12,
-                on_click=on_filter_region_selected
-            )
-        )
-
-
-
-    return ft.ListView(
-        controls=menu_items,
-        spacing=5,
-        auto_scroll=False,
-        expand=True
-    )
-
 def build_card(region_name, wild):
     # print(region_name)
     return ft.GestureDetector(
         mouse_cursor=ft.MouseCursor.CLICK,
         
-        on_tap= component.get_nav("on_card_click", [region_name, wild['id']]),
-            content= ft.Hero(
-                tag=component.card_tag(region_name, wild['id']),
-                transition_on_user_gestures=True,
-                content=ft.Container(
-                    bgcolor="#e8eeed",
-                    # border=ft.Border.all(2, "#A0E4E5"),
-                    padding=8,
-                    border_radius=5,
-                    shadow=ft.BoxShadow(
-                        blur_radius=3,
-                        spread_radius=2,
-                        color="#afc2bc",
-                        offset=ft.Offset(5, 4),
-                    ),
-                    content=ft.Column(
-                        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                        controls=[
-                            ft.Container(
-                                alignment=ft.Alignment.CENTER,
-                                content=component.build_image(region_name,wild, 130, 100)
-                            ),                        
-                            ft.Text(
-                                f"{wild['name']}",
-                                margin=ft.Margin.only(top=2),
-                                size=16,
-                                text_align=ft.TextAlign.CENTER,
-                                weight=ft.FontWeight.BOLD,
-                                overflow=ft.TextOverflow.ELLIPSIS,
-                                color="#483B46",
-                                no_wrap=True,
-                            ),
-                        ],
-                        spacing=1
-                    )
+        on_tap= component.get_nav("on_card_click", ["Wildex",region_name, wild['id']]),
+        content= ft.Hero(
+            tag=component.card_tag(region_name, wild['id']),
+            transition_on_user_gestures=True,
+            content=ft.Container(
+                bgcolor="#e8eeed",
+                # border=ft.Border.all(2, "#A0E4E5"),
+                padding=8,
+                border_radius=5,
+                shadow=ft.BoxShadow(
+                    blur_radius=3,
+                    spread_radius=2,
+                    color="#afc2bc",
+                    offset=ft.Offset(5, 4),
+                ),
+                content=ft.Column(
+                    spacing=1,
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    controls=[
+                        ft.Container(
+                            alignment=ft.Alignment.CENTER,
+                            content=component.build_wild_image(region_name,wild['id'], 130, 100)
+                        ),                        
+                        ft.Text(
+                            f"{wild['name']}",
+                            margin=ft.Margin.only(top=2),
+                            size=16,
+                            text_align=ft.TextAlign.CENTER,
+                            weight=ft.FontWeight.BOLD,
+                            overflow=ft.TextOverflow.ELLIPSIS,
+                            color="#483B46",
+                            no_wrap=True,
+                        ),
+                    ]
                 )
             )
+        )
     )
 
 def on_filter_region_selected(e):
@@ -219,10 +175,8 @@ def on_filter_region_selected(e):
     e.control.bgcolor = "#356859" if region in region_visible else "#292929"
     
     # print(region_visible)
-    for s in regions_sections:
-        if not region_visible:
-            s.visible = True
-        elif s.data in region_visible:
+    for s in region_sections:
+        if not region_visible or s.data in region_visible:
             s.visible = True
         else:
             s.visible = False

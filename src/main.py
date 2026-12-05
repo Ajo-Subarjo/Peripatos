@@ -32,12 +32,7 @@ def main(_page: ft.Page):
     page.on_view_pop = router.view_pop
 
     router.refresh_page(page)
-
-
-
-
+    
 
 if __name__ == "__main__":
     ft.run(main)
-
-

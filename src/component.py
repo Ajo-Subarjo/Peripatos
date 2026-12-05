@@ -4,14 +4,12 @@ import flet as ft
 page: ft.Page
 
 
-def card_tag(region_name, wild_id):
-     return f"card-{region_name}-{wild_id}"
+def card_tag(name, id):
+    return f"card-{name}-{id}"
 
 
+def build_wild_image(region_name, wild_id, sizeX, sizeY = None):
 
-def build_image(region_name, wild, sizeX, sizeY = None):
-    id = wild['id']
-    
     if sizeY == None:
         sizeY = sizeX
 
@@ -23,7 +21,30 @@ def build_image(region_name, wild, sizeX, sizeY = None):
             alignment=ft.Alignment.CENTER,
             border_radius=0,
             content=ft.Image(
-                src=(f"wild_image/{region_name}/{id}.jpg"),
+                src=(f"wild_image/{region_name}/{wild_id}.jpg"),
+                gapless_playback=True,
+                width=sizeX,
+                height=sizeY,
+                fit=ft.BoxFit.COVER
+            ),
+        )
+    )
+
+
+def build_journal_image(journal_id, sizeX, sizeY = None):
+       
+    if sizeY == None:
+        sizeY = sizeX
+
+
+    return ft.Container(
+        content= ft.Container(
+            width=sizeX,
+            height=sizeY,
+            alignment=ft.Alignment.CENTER,
+            border_radius=0,
+            content=ft.Image(
+                src=(f"journal_image/{journal_id}.jpg"),
                 gapless_playback=True,
                 width=sizeX,
                 height=sizeY,
@@ -34,6 +55,54 @@ def build_image(region_name, wild, sizeX, sizeY = None):
 
 
 
+def build_filter_box(group, regions, function):
+    return ft.Container(
+        padding=8,
+
+        border_radius=8,
+        bgcolor="#ffffff",
+
+        opacity=0,
+        scale=0,
+        animate_opacity=ft.Animation(200, ft.AnimationCurve.EASE_IN_OUT_SINE),
+        animate_scale=ft.Animation(250, ft.AnimationCurve.EASE_IN_OUT_SINE),
+
+        content=ft.Column(
+            tight=True,
+            height=min(len(group) * 50, 150),
+            margin=ft.Margin(0,0,0,20),
+            # scroll=ft.ScrollMode.AUTO,
+            controls=[
+                build_region_list_filter_button(regions, function),
+            ]
+        )
+    )
+
+
+
+def build_region_list_filter_button(regions,function):
+
+    menu_items = []
+
+    for region in regions:
+
+        menu_items.append(
+            ft.Container(
+                content = ft.Text(region.replace("_", " ").title()),
+                data=region,
+                bgcolor= "#292929",
+                border_radius=8,
+                padding=12,
+                on_click=function
+            )
+        )
+
+    return ft.ListView(
+        controls=menu_items,
+        spacing=5,
+        auto_scroll=False,
+        expand=True
+    )
 
 
 
@@ -57,16 +126,31 @@ def get_nav(name, data = []):
             
             return on_card_click
 
-        elif name == "go_back":
-            print("go back")
-            async def go_back(e):
-               await page.push_route("/Wildex")
+        elif name == "wildex":
+            print("wildex")
+            def go_back(e):
+               page.navigate("/Wildex")
 
             return go_back
 
+        elif name == "journal":
+            def journal_page(e):
+                page.navigate("/Journal")
+
+            return journal_page
+
+
+
+
+
+
 
 async def open_card(data):
-    await page.push_route(f"/Wildex/{data[0]}/{data[1]}")
+    if data[0] == "Wildex":
+        print(data[0])
+        await page.push_route(f"/{data[0]}/{data[1]}/{data[2]}")
+    elif data[1] == "Journal":
+        await page.push_route(f"/{data[0]}/{data[1]}")
 
 def build_navbar():
 
@@ -81,45 +165,47 @@ def build_navbar():
                     border_radius=1,
                     content=ft.Row(
                         controls=[
-                            ft.Icon(
-                                ft.Icons.PHOTO_ALBUM_SHARP,
-                                color="#356859",
-                                size=36
+                            ft.Image(
+                                src='icon/image_icon.svg',
+                                # color="#356859",
+                                width=48,
+                                height=48,
                             )
                         ]
-                    )
+                    ),
+                    on_click= get_nav("wildex") 
                 ),
                 ft.Container(
-                    width=128,
+                    width=102,
                     height=72,
                     alignment=ft.Alignment.TOP_CENTER,
                     border_radius=32,
                     offset=ft.Offset(0, -0.35),
                     bgcolor="#c5dad4",
-                    content=ft.Icon(
-                        ft.Icons.CAMERA_ENHANCE,
-                        color="#356859",
-                        size=64,
+                    content=ft.Image(
+                        src='icon/camera_icon.svg',
+                        # color="#356859",
+                        width=128,
+                        height=128,
                     ),
-
                     on_click=lambda e: print("GO TO CAMERA")
-                    
                 ),
                 ft.Container(
                     border_radius=1,
                     content=ft.Row(
                         controls=[
-                            ft.Icon(
-                                ft.Icons.BOOK_SHARP,
-                                color="#356859",
-                                size=36
+                            ft.Image(
+                                src='icon/journal_icon.svg',
+                                # color="#356859",
+                                width=64,
+                                height=64,
                             )
                         ]
-                    )
+                    ),
+                    on_click=get_nav("journal")         
                 )
             ]
         )
     )
-
 
 

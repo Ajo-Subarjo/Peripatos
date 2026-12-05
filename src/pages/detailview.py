@@ -21,7 +21,7 @@ def build_detail_view(data):
                             expand=True,
                             horizontal_alignment=ft.CrossAxisAlignment.START,                                    
                             controls=[
-                                component.build_image(region_name, wild, 450, 220),
+                                component.build_wild_image(region_name, wild['id'], 450, 220),
                                 ft.Container(
                                     padding=10,
                                     content=ft.Column(
@@ -60,7 +60,7 @@ def build_detail_view(data):
         
                                             ft.Button(
                                                 "Back to collection",
-                                                on_click= component.get_nav("go_back")
+                                                on_click= component.get_nav("wildex")
                                             ),
                                         ]
                                     )
