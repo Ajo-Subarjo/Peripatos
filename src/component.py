@@ -139,8 +139,14 @@ def get_nav(name, data = []):
 
             return journal_page
 
+        elif name == "camera":
+            def camera_page(e):
+                page.navigate("/Camera")
+            
+            return camera_page
 
-
+        else:
+            print(f"ERROR unknown navigation name: {name}")
 
 
 
@@ -188,7 +194,7 @@ def build_navbar():
                         width=128,
                         height=128,
                     ),
-                    on_click=lambda e: print("GO TO CAMERA")
+                    on_click=get_nav("camera")
                 ),
                 ft.Container(
                     border_radius=1,

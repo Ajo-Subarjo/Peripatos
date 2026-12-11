@@ -2,7 +2,7 @@ from DB import wild_by_id
 from pages.wildex import build_wildex_view
 from pages.detailview import build_detail_view
 from pages.journal import build_journal_view
-
+from pages.camera import build_camera_view
 
 import component
 
@@ -55,6 +55,9 @@ def refresh_page(e=None):
     elif page.route.startswith("/Journal"):
 
         component.page.views.append(build_journal_view())
+
+    elif page.route.startswith("/Camera"):
+        component.page.views.append(build_camera_view())
 
 
     component.page.update()
