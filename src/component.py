@@ -1,3 +1,4 @@
+import os
 import flet as ft
 
 
@@ -9,7 +10,7 @@ def card_tag(name, id):
 
 
 def build_wild_image(region_name, wild_id, sizeX, sizeY = None):
-
+    
     if sizeY == None:
         sizeY = sizeX
 
@@ -21,7 +22,7 @@ def build_wild_image(region_name, wild_id, sizeX, sizeY = None):
             alignment=ft.Alignment.CENTER,
             border_radius=0,
             content=ft.Image(
-                src=(f"wild_image/{region_name}/{wild_id}.jpg"),
+                src=(f"wild_image/{wild_id}.jpg"),
                 gapless_playback=True,
                 width=sizeX,
                 height=sizeY,
@@ -29,6 +30,13 @@ def build_wild_image(region_name, wild_id, sizeX, sizeY = None):
             ),
         )
     )
+
+
+
+def get_image_path():   
+    data_dir = os.getenv("FLET_APP_STORAGE_DATA", ".")
+    return os.path.join(data_dir, "wild_image")
+
 
 
 def build_journal_image(journal_id, sizeX, sizeY = None):
@@ -116,6 +124,12 @@ def extract_data(route):
                 pass
         return None
 
+async def open_card(data):
+    if data[0] == "Wildex":
+        print(data[0])
+        await page.push_route(f"/{data[0]}/{data[1]}/{data[2]}")
+    elif data[1] == "Journal":
+        await page.push_route(f"/{data[0]}/{data[1]}")
 
 
 def get_nav(name, data = []):
@@ -134,6 +148,7 @@ def get_nav(name, data = []):
             return go_back
 
         elif name == "journal":
+
             def journal_page(e):
                 page.navigate("/Journal")
 
@@ -149,17 +164,62 @@ def get_nav(name, data = []):
             print(f"ERROR unknown navigation name: {name}")
 
 
+def get_wildex_navbar(): 
+    return ft.Container(
+        border_radius=1,
+        content=ft.Row(
+            controls=[
+                ft.Image(
+                    src='icon/image_icon.svg',
+                    # color="#356859",
+                    width=48,
+                    height=48,
+                )
+            ]
+        ),
+        on_click= get_nav("wildex") 
+    )
 
 
-async def open_card(data):
-    if data[0] == "Wildex":
-        print(data[0])
-        await page.push_route(f"/{data[0]}/{data[1]}/{data[2]}")
-    elif data[1] == "Journal":
-        await page.push_route(f"/{data[0]}/{data[1]}")
+def get_camera_navbar():
+    return ft.Container(
+        width=102,
+        height=72,
+        alignment=ft.Alignment.TOP_CENTER,
+        border_radius=32,
+        offset=ft.Offset(0, -0.35),
+        bgcolor="#c5dad4",
+        content=ft.Image(
+            src='icon/camera_icon.svg',
+            color="#356859",
+            width=128,
+            height=128,
+        ),
+        on_click=get_nav("camera")
+    )
+
+
+def get_journal_navbar():
+    return ft.Container(
+        border_radius=1,
+        content=ft.Row(
+            controls=[
+                ft.Image(
+                    src='icon/journal_icon.svg',
+                    # color="#356859",
+                    width=64,
+                    height=64,
+                )
+            ]
+        ),
+        on_click=get_nav("journal")   
+    )
+
+
 
 def build_navbar():
-
+    # global wildex_navbar, camera_navbar, journal_navbar
+ 
     return ft.Container(
         bgcolor="#ffffff",
         
@@ -167,49 +227,9 @@ def build_navbar():
         content=ft.Row(
             alignment=ft.MainAxisAlignment.SPACE_AROUND,
             controls=[
-                ft.Container(
-                    border_radius=1,
-                    content=ft.Row(
-                        controls=[
-                            ft.Image(
-                                src='icon/image_icon.svg',
-                                # color="#356859",
-                                width=48,
-                                height=48,
-                            )
-                        ]
-                    ),
-                    on_click= get_nav("wildex") 
-                ),
-                ft.Container(
-                    width=102,
-                    height=72,
-                    alignment=ft.Alignment.TOP_CENTER,
-                    border_radius=32,
-                    offset=ft.Offset(0, -0.35),
-                    bgcolor="#c5dad4",
-                    content=ft.Image(
-                        src='icon/camera_icon.svg',
-                        # color="#356859",
-                        width=128,
-                        height=128,
-                    ),
-                    on_click=get_nav("camera")
-                ),
-                ft.Container(
-                    border_radius=1,
-                    content=ft.Row(
-                        controls=[
-                            ft.Image(
-                                src='icon/journal_icon.svg',
-                                # color="#356859",
-                                width=64,
-                                height=64,
-                            )
-                        ]
-                    ),
-                    on_click=get_nav("journal")         
-                )
+                get_wildex_navbar(),
+                get_camera_navbar(),
+                get_journal_navbar(),
             ]
         )
     )
