@@ -166,8 +166,11 @@ def get_nav(name, data = []):
 
 def get_wildex_navbar(): 
     return ft.Container(
-        border_radius=1,
+        border=ft.Border.all(2, "#c5dad4"),
+        border_radius=5,
         content=ft.Row(
+            alignment=ft.MainAxisAlignment.CENTER,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
                 ft.Image(
                     src='icon/image_icon.svg',
@@ -179,6 +182,33 @@ def get_wildex_navbar():
         ),
         on_click= get_nav("wildex") 
     )
+
+# def get_wildex_navbar(): 
+#     return ft.Container(
+#         border=ft.Border.all(2, "#c5dad4"),
+#         border_radius=5,
+#         width=140,
+#         content=ft.Row(
+#             alignment=ft.MainAxisAlignment.CENTER,
+#             vertical_alignment=ft.CrossAxisAlignment.CENTER,
+#             controls=[
+#                 ft.Image(
+#                     src='icon/image_icon.svg',
+#                     # color="#356859",
+#                     width=48,
+#                     height=48,
+#                 ),
+#                 ft.Text(
+#                     "Wildex",
+#                     text_align=ft.TextAlign.LEFT,
+#                     size=16,
+#                     weight=ft.FontWeight.BOLD,
+#                     color="#483B46"
+#                 )
+#             ]
+#         ),
+#         on_click= get_nav("wildex") 
+#     )
 
 
 def get_camera_navbar():
@@ -201,19 +231,50 @@ def get_camera_navbar():
 
 def get_journal_navbar():
     return ft.Container(
-        border_radius=1,
+        border=ft.Border.all(2, "#c5dad4"),
+        border_radius=5,
+        width=48,
         content=ft.Row(
+            alignment=ft.MainAxisAlignment.CENTER,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
                 ft.Image(
                     src='icon/journal_icon.svg',
                     # color="#356859",
-                    width=64,
-                    height=64,
+                    width=48,
+                    height=48,
                 )
             ]
         ),
         on_click=get_nav("journal")   
     )
+
+# def get_journal_navbar():
+#     return ft.Container(
+#         border=ft.Border.all(2, "#c5dad4"),
+#         border_radius=5,
+#         width=140,
+#         content=ft.Row(
+#             alignment=ft.MainAxisAlignment.CENTER,
+#             vertical_alignment=ft.CrossAxisAlignment.CENTER,
+#             controls=[
+#                 ft.Image(
+#                     src='icon/journal_icon.svg',
+#                     # color="#356859",
+#                     width=48,
+#                     height=48,
+#                 ),
+#                 ft.Text(
+#                     "Journal",
+#                     text_align=ft.TextAlign.LEFT,
+#                     size=16,
+#                     weight=ft.FontWeight.BOLD,
+#                     color="#483B46"
+#                 )
+#             ]
+#         ),
+#         on_click=get_nav("journal")   
+#     )
 
 
 
