@@ -1,4 +1,5 @@
 import os
+import time
 import flet as ft
 import flet_permission_handler as fph
 import flet_camera as fc
@@ -7,36 +8,90 @@ import component
 
 ready = False
 
-preview = fc.Camera(
-    expand=True,
-    preview_enabled=True,
-)
-
-camera_capture = ft.Image(
-    src="",
-    visible = False,
-    fit = ft.BoxFit.CONTAIN,
-    expand=True,
-)
-
 
 
 def build_camera_view():
     image_dir = component.get_image_path()
     os.makedirs(image_dir, exist_ok=True)
 
-    state = {"data": None}
 
-    
-    # async def get_picture_info(e):
+    ph = fph.PermissionHandler()
+
+    preview = fc.Camera(
+        expand=True,
+        preview_enabled=True,
+    )
+
+    async def init_camera(e=None):
+        if await ph.request(fph.Permission.CAMERA) != fph.PermissionStatus.GRANTED:
+            print("permission granted")
+            component.page.update()
+            return
+
+        cameras = await preview.get_available_cameras()
+        if cameras:
+            await preview.initialize(
+                description=cameras[0],
+                resolution_preset= fc.ResolutionPreset.MEDIUM,
+                enable_audio=False
+            )
+
+    async def capture_picture(e):
+        data = await preview.take_picture()
+        await preview.pause_preview()
+        name = time.time()
+
+        path = os.path.join(image_dir, f"{name}.jpg")
+        print(path)
+
+        with open(path, 'wb') as f:
+            f.write(data)
+
+        # component.page.update()
+
+    async def resume(e):
+        await preview.resume_preview()
+        component.page.update()
         
-    # async def retake_picture(e):
-    #     await preview.resume_preview()
-    #     component.page.update()
+
+    def get_camera_navbar():
+        return ft.Container(
+            width=102,
+            height=72,
+            alignment=ft.Alignment.TOP_CENTER,
+            border_radius=32,
+            offset=ft.Offset(0, -0.35),
+            bgcolor="#c5dad4",
+            content=ft.Image(
+                src='icon/camera_icon.svg',
+                color="#356859",
+                width=128,
+                height=128,
+            ),
+            on_click=capture_picture
+        )
 
 
-    # async def save_picture(e):
-    #     await preview.save_picture(camera_capture.src)
+
+    def build_camera_navbar():
+
+        return ft.Container(
+            bgcolor="#ffffff",
+            
+            height=70,
+            content=ft.Row(
+                alignment=ft.MainAxisAlignment.SPACE_AROUND,
+                controls=[
+                    component.get_wildex_navbar(),
+                    get_camera_navbar(),
+                    component.get_journal_navbar(),
+                
+                ]
+            )
+        )
+
+
+
 
     view = ft.View(
         route="/Camera",
@@ -66,81 +121,7 @@ def build_camera_view():
     )
 
     
-    return view 
-
-
-async def init_camera(e=None):
-    global ready
-
-    ph = fph.PermissionHandler()
-    component.page.services.append(ph)
-    if await ph.request(fph.Permission.CAMERA) != fph.PermissionStatus.GRANTED:
-        print("camera access not granted")
-        return
-    
-    cameras = await preview.get_available_cameras()
-
-    if not cameras:
-        print("no camera available")
-        component.page.update()
-        return
-
-    await preview.initialize(
-        description=cameras[0],
-        resolution_preset= fc.ResolutionPreset.MEDIUM,
-        enable_audio=False,
-        image_format_group= fc.ImageFormatGroup.JPEG
-    )
-
-    ready = True
-
-
-async def dispose_camera(e=None):
-    await preview.pause_preview()
-    component.camera_navbar.on_click = component.get_nav("camera")
+    return view, init_camera
 
 
 
-async def capture_picture(e=None):
-    global ready
-
-    if not ready:
-        print("camera not ready yet")
-        
-        return
-
-    try:
-        ready = False
-        photo = await preview.take_picture()
-        camera_capture.src = photo
-        print("Photo Taken!!!")
-        await preview.pause_preview()
-    except Exception as e:
-        print("ERRORR !!",e)
-    finally:
-        ready = True
-    
-    component.page.update()
-
-
-
-
-def build_camera_navbar():
-
-    camera_navbar = component.get_camera_navbar()
-    camera_navbar.on_click = capture_picture
-
-    return ft.Container(
-        bgcolor="#ffffff",
-        
-        height=70,
-        content=ft.Row(
-            alignment=ft.MainAxisAlignment.SPACE_AROUND,
-            controls=[
-                component.get_wildex_navbar(),
-                camera_navbar,
-                component.get_journal_navbar(),
-            
-            ]
-        )
-    )

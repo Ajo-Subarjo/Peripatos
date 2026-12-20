@@ -14,6 +14,8 @@ def build_wild_image(region_name, wild_id, sizeX, sizeY = None):
     if sizeY == None:
         sizeY = sizeX
 
+    with open(f"{get_image_path()}/{wild_id}.jpg", "rb") as f:
+        img = f.read()
 
     return ft.Container(
         content= ft.Container(
@@ -22,7 +24,7 @@ def build_wild_image(region_name, wild_id, sizeX, sizeY = None):
             alignment=ft.Alignment.CENTER,
             border_radius=0,
             content=ft.Image(
-                src=(f"wild_image/{wild_id}.jpg"),
+                src=img,
                 gapless_playback=True,
                 width=sizeX,
                 height=sizeY,
@@ -139,6 +141,12 @@ def get_nav(name, data = []):
                 page.run_task(open_card, data)
             
             return on_card_click
+
+        elif name == "on_camera_captured":
+            async def on_camera_captured(e):
+                await page.push_route(f"/Camera/{data[0]}")
+
+            return on_camera_captured
 
         elif name == "wildex":
             print("wildex")

@@ -13,7 +13,11 @@ def build_wildex_view():
     grouped = get_wild_grouped()
 
 
-    filter_box = component.build_filter_box(get_wild_grouped(),get_wild_regions(), on_filter_region_selected)
+    filter_box = component.build_filter_box(
+        get_wild_grouped(),
+        get_wild_regions(),
+        on_filter_region_selected
+    )
 
 
     def toggle_filter():

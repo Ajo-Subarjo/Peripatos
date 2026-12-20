@@ -2,7 +2,8 @@ from DB import wild_by_id
 from pages.wildex import build_wildex_view
 from pages.detailview import build_detail_view
 from pages.journal import build_journal_view
-from pages.camera import build_camera_view, dispose_camera, init_camera
+from pages.camera import build_camera_view
+from pages.camera_result import build_camera_result
 
 import component
 
@@ -23,7 +24,7 @@ def refresh_page(e=None):
 
 
     if page.route.startswith("/Journal"):
-       key = "journal"
+        key = "journal"
     elif page.route.startswith("/Wildex"):
         key = "wildex"
 
@@ -57,10 +58,14 @@ def refresh_page(e=None):
         component.page.views.append(build_journal_view())
 
     elif page.route.startswith("/Camera"):
-        view = build_camera_view()
+
+        if result is not None:
+            build_camera_result()
+
+        component.page.views.clear() 
+        view, init = build_camera_view()
         component.page.views.append(view)
-        component.page.update()
-        component.page.run_task(init_camera)
+        component.page.run_task(init)
         
 
     component.page.update()
@@ -68,9 +73,6 @@ def refresh_page(e=None):
 
 async def view_pop(e):
     print("view_pop, view =", e.view.route if e.view else None)
-
-    if e.view is not None and e.view.route.startswith("/Camera"):
-        await dispose_camera()
 
     if e.view is not None:
         component.page.views.remove(e.view)
