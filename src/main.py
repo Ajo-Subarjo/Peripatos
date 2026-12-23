@@ -23,7 +23,7 @@ def main(_page: ft.Page):
             macos=ft.PageTransitionTheme.ZOOM,
             linux=ft.PageTransitionTheme.ZOOM,
             windows=ft.PageTransitionTheme.ZOOM,
-        )
+        )   
     )
 
     page.title = "Biodex"

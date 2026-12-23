@@ -3,7 +3,7 @@ import flet as ft
 
 
 page: ft.Page
-
+temp_image: bytes
 
 def card_tag(name, id):
     return f"card-{name}-{id}"
@@ -117,14 +117,23 @@ def build_region_list_filter_button(regions,function):
 
 
 def extract_data(route):
-        parts = route.strip("/").split("/") 
+    parts = route.strip("/").split("/") 
 
-        if len(parts) == 3 and parts[0] == "Wildex":
-            try:
-                return [parts[1], int(parts[2])]
-            except ValueError:
-                pass
-        return None
+    print("this is the route ",route)
+
+    if len(parts) == 3 and parts[0] == "Wildex":
+        try:
+            return [parts[1], int(parts[2])]
+        except ValueError:
+            pass
+    elif len(parts) == 2:
+        try:
+            return [parts[0], parts[1]]
+        except ValueError:
+            pass
+
+    
+    return None
 
 async def open_card(data):
     if data[0] == "Wildex":
@@ -134,45 +143,45 @@ async def open_card(data):
         await page.push_route(f"/{data[0]}/{data[1]}")
 
 
-def get_nav(name, data = []):
+def get_nav(name, data = []):   
 
-        if name == "on_card_click":
-            def on_card_click(e):
-                page.run_task(open_card, data)
-            
-            return on_card_click
+    if name == "on_card_click":
+        def on_card_click(e):
+            page.run_task(open_card, data)
+        
+        return on_card_click
 
-        elif name == "on_camera_captured":
-            async def on_camera_captured(e):
-                await page.push_route(f"/Camera/{data[0]}")
+    elif name == "on_camera_captured":
+        async def on_camera_captured():
+            await page.push_route(f"/Camera/camera_result")
 
-            return on_camera_captured
+        page.run_task(on_camera_captured)
 
-        elif name == "wildex":
-            print("wildex")
-            def go_back(e):
-               page.navigate("/Wildex")
+    elif name == "wildex":
+        print("wildex")
+        def go_back(e):
+            page.navigate("/Wildex")
 
-            return go_back
+        return go_back
 
-        elif name == "journal":
+    elif name == "journal":
 
-            def journal_page(e):
-                page.navigate("/Journal")
+        def journal_page(e):
+            page.navigate("/Journal")
 
-            return journal_page
+        return journal_page
 
-        elif name == "camera":
-            def camera_page(e):
-                page.navigate("/Camera")
-            
-            return camera_page
+    elif name == "camera":
+        def camera_page(e):
+            page.navigate("/Camera")
+        
+        return camera_page
 
-        else:
-            print(f"ERROR unknown navigation name: {name}")
+    else:
+        print(f"ERROR unknown navigation name: {name}")
+    raise ValueError("unknown navigation name: {name}")
 
-
-def get_wildex_navbar(): 
+def get_wildex_navbar():
     return ft.Container(
         border=ft.Border.all(2, "#c5dad4"),
         border_radius=5,
@@ -292,7 +301,7 @@ def build_navbar():
     return ft.Container(
         bgcolor="#ffffff",
         
-        height=70,
+        height=75,
         content=ft.Row(
             alignment=ft.MainAxisAlignment.SPACE_AROUND,
             controls=[

@@ -51,16 +51,22 @@ def refresh_page(e=None):
             wild = wild_by_id(region, wid)
 
             if wild:
+                print(result)
                 component.page.views.append(build_detail_view([region, wild]))
 
-    elif page.route.startswith("/Journal"):
+    # elif page.route.startswith("/Journal"):
 
-        component.page.views.append(build_journal_view())
+    #     component.page.views.append(build_journal_view())
 
     elif page.route.startswith("/Camera"):
 
+        
+        print("this is the result ",result)
+
         if result is not None:
-            build_camera_result()
+            dwa, id = result
+            component.page.views.append(build_camera_result(component.temp_image))
+            return
 
         component.page.views.clear() 
         view, init = build_camera_view()

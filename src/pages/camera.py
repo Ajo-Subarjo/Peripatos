@@ -1,18 +1,17 @@
-import os
-import time
+import math
 import flet as ft
 import flet_permission_handler as fph
 import flet_camera as fc
 import component
 
 
-ready = False
-
 
 
 def build_camera_view():
-    image_dir = component.get_image_path()
-    os.makedirs(image_dir, exist_ok=True)
+    state = {
+        "ready": False,
+        # "landscape": False
+    }
 
 
     ph = fph.PermissionHandler()
@@ -20,7 +19,35 @@ def build_camera_view():
     preview = fc.Camera(
         expand=True,
         preview_enabled=True,
+        scale=ft.Scale(scale_y=1.06)
     )
+
+    def check_orientation(e):
+        
+        ax, ay, az = abs(e.x), abs(e.y), abs(e.z)
+
+        if az > max(ax, ay):
+            return
+
+        is_landscape = ax > ay
+
+        # state["landscape"] = is_landscape
+        
+        camera_button.disabled = not (is_landscape and state["ready"])
+        status.visible = not is_landscape
+
+        # if camera_navbar.page:
+        #     camera_navbar.update()
+        #     status.update()
+
+
+
+    accel = ft.Accelerometer(
+        enabled=True,
+        interval=ft.Duration(milliseconds=200),
+        on_reading=check_orientation
+    )
+
 
     async def init_camera(e=None):
         if await ph.request(fph.Permission.CAMERA) != fph.PermissionStatus.GRANTED:
@@ -36,16 +63,18 @@ def build_camera_view():
                 enable_audio=False
             )
 
+        state["ready"] = True
+
     async def capture_picture(e):
+        print("clicked")
+
+
         data = await preview.take_picture()
         await preview.pause_preview()
-        name = time.time()
+        component.temp_image = data
+        component.get_nav("on_camera_captured")
 
-        path = os.path.join(image_dir, f"{name}.jpg")
-        print(path)
-
-        with open(path, 'wb') as f:
-            f.write(data)
+        state["ready"] = False
 
         # component.page.update()
 
@@ -54,22 +83,30 @@ def build_camera_view():
         component.page.update()
         
 
-    def get_camera_navbar():
-        return ft.Container(
-            width=102,
-            height=72,
-            alignment=ft.Alignment.TOP_CENTER,
-            border_radius=32,
-            offset=ft.Offset(0, -0.35),
-            bgcolor="#c5dad4",
-            content=ft.Image(
-                src='icon/camera_icon.svg',
-                color="#356859",
-                width=128,
-                height=128,
-            ),
-            on_click=capture_picture
+    camera_button = ft.Container(
+        disabled=True,
+        width=102,
+        height=124,
+        alignment=ft.Alignment.TOP_CENTER,
+        border_radius=32,
+        offset=ft.Offset(0, -0.35),
+        bgcolor="#c5dad4",
+        content=ft.Image(
+            src='icon/camera_icon.svg',
+            rotate= math.radians(90),
+            color="#356859",
+            width=128,
+            height=128,
+        ),
+        on_click=capture_picture
+    )
+
+    status = ft.Container(
+        content=ft.Text(
+            "turn your phone sideways",
+            size=65
         )
+    )
 
 
 
@@ -77,13 +114,12 @@ def build_camera_view():
 
         return ft.Container(
             bgcolor="#ffffff",
-            
-            height=70,
+            height=90,
             content=ft.Row(
                 alignment=ft.MainAxisAlignment.SPACE_AROUND,
                 controls=[
                     component.get_wildex_navbar(),
-                    get_camera_navbar(),
+                    camera_button,
                     component.get_journal_navbar(),
                 
                 ]
@@ -95,6 +131,7 @@ def build_camera_view():
 
     view = ft.View(
         route="/Camera",
+        services=[accel,ph],
         appbar=ft.AppBar(
             title=ft.Text("Camera"),
             bgcolor="#356859",  
@@ -106,11 +143,11 @@ def build_camera_view():
                 expand=True,
                 content=ft.Column(
                     expand=True,
-                    controls=[
+                    controls=[  
                         ft.Stack(
                             expand=True,
                             controls=[
-                                preview,
+                                preview,status
                             ]
                         ),
                         build_camera_navbar(),

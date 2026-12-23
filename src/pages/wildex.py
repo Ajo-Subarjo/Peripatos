@@ -124,7 +124,7 @@ def build_wildex_view():
 
 
 def build_card(region_name, wild):
-    # print(region_name)
+    print(region_name)
     return ft.GestureDetector(
         mouse_cursor=ft.MouseCursor.CLICK,
         
@@ -152,7 +152,7 @@ def build_card(region_name, wild):
                             content=component.build_wild_image(region_name,wild['id'], 130, 100)
                         ),                        
                         ft.Text(
-                            f"{wild['name']}",
+                            f"{wild['CommonName']}",
                             margin=ft.Margin.only(top=2),
                             size=16,
                             text_align=ft.TextAlign.CENTER,
