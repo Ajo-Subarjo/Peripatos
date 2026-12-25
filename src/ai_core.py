@@ -4,7 +4,7 @@ import base64, json, io
 import asyncio
 
 
-HACKCLUB_API = os.getenv("HACKCLUB_API", "")
+HACKCLUB_API = "API_KEY_PLACEHOLDER"
 
 URL = "https://ai.hackclub.com/proxy/v1/chat/completions"
 MODEL = "google/gemini-3.8-flash" #"openai/gpt-5.4-nano"
