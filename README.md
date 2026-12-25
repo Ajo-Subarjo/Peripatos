@@ -1,69 +1,11 @@
-# Wander app
+# PERIPATOS
 
-## Run the app
+This is app currently can detect animal and plant and it the future update i want add journal too so i can save a photo with a short story or some voice note of the moment, and i want to make the card editable.
 
-### uv
 
-Run as a desktop app:
+And in some device when spamming the camera button will getting error. but if you encounter just close the app and open it again 
 
-```bash
-uv run flet run
-```
 
-Run as a web app:
+This app is using python with flet module and for the ai provider i use from hackclub
 
-```bash
-uv run flet run --web
-```
-
-For more details on running the app, refer to the [Getting Started Guide](https://flet.dev/docs/).
-
-## Build the app
-
-### Android
-
-```bash
-flet build apk -v
-```
-
-For more details on building and signing `.apk` or `.aab`, refer to the [Android Packaging Guide](https://flet.dev/docs/publish/android/).
-
-### iOS
-
-```bash
-flet build ipa -v
-```
-
-For more details on building and signing `.ipa`, refer to the [iOS Packaging Guide](https://flet.dev/docs/publish/ios/).
-
-### macOS
-
-```bash
-flet build macos -v
-```
-
-For more details on building macOS package, refer to the [macOS Packaging Guide](https://flet.dev/docs/publish/macos/).
-
-### Linux
-
-```bash
-flet build linux -v
-```
-
-For more details on building Linux package, refer to the [Linux Packaging Guide](https://flet.dev/docs/publish/linux/).
-
-### Windows
-
-```bash
-flet build windows -v
-```
-
-For more details on building Windows package, refer to the [Windows Packaging Guide](https://flet.dev/docs/publish/windows/).
-
-### Web
-
-```bash
-flet build web -v
-```
-
-For more details on building Web app, refer to the [Web Packaging Guide](https://flet.dev/docs/publish/web/).
+it took so long to make this app beacuse this is my first time using flet and it so confusing at first 
