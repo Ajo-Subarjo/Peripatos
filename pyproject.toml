@@ -23,6 +23,9 @@ dev = [
     # Integration testing with `flet test` / pytest. The `test` extra brings in
     # pytest, pytest-asyncio and the screenshot-comparison dependencies.
     "flet[test]>=1.1.4",
+    "Pillow>=13.0.0",   
+    "python-dotenv>=1.2.4",
+    "httpx>=0.28.1",
 ]
 
 [tool.pytest.ini_options]

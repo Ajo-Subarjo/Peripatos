@@ -27,12 +27,15 @@ def refresh_page(e=None):
         key = "journal"
     elif page.route.startswith("/Wildex"):
         key = "wildex"
+    elif page.route.startswith("/Camera"):
+        key = "camera"
 
     if home is None or home["home_key"] != key:
         if key == "wildex":
             home["home"] = build_wildex_view()
         elif key == "journal":
             home["home"] = build_journal_view()
+
 
         home["home_key"] = key
 

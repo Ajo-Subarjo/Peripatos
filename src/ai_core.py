@@ -18,7 +18,7 @@ Return ONLY a JSON object, no markdown and no extra text, with exactly these key
   "Genus": "genus only, e.g. Nisaetus",
   "Species": "species epithet only, lowercase, e.g. bartelsi",
   "Family": "family, e.g. Accipitridae",
-  "Description": "one paragraph of 4 to 6 sentences explaining the animal: appearance, habitat, diet, behavior, and conservation status if known",
+  "Description": "one paragraph of 4 to 6 sentences explaining the animal/plant: appearance, habitat, diet, behavior, and conservation status if known",
   "ConfidenceScore": 0.0
 }
 

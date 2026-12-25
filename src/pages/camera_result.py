@@ -1,6 +1,9 @@
 import math
 import os
+from PIL import Image
+from io import BytesIO
 from datetime import datetime
+import router
 import flet as ft
 import component
 import ai_core
@@ -15,6 +18,7 @@ def build_camera_result(data):
 
 
     journal = ft.Container(
+        disabled=True, #for netxt update added journal
         border=ft.Border.all(2, "#c5dad4"),
         border_radius=5,
         width=48,
@@ -23,7 +27,7 @@ def build_camera_result(data):
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
                 ft.Image(
-                    src='icon/journal_icon.svg',
+                    src="",#'icon/journal_icon.svg',
                     rotate= math.radians(90),
                     # color="#356859",
                     width=48,
@@ -53,6 +57,40 @@ def build_camera_result(data):
     )
 
 
+    async def animal():
+        wildex.disabled = True
+        wildex.update()
+        status.visible = True
+        status.update()
+        print("processingg !!!!!")
+        id = datetime.now().strftime("%Y%m%d%H%M%S")
+        path = f"{image_dir}/{id}.jpg"
+        with Image.open(BytesIO(component.temp_image)) as img:
+            img.rotate(
+                90,
+                expand=True
+            )
+            output = BytesIO()
+            img.save(output,format='JPEG')
+        with open(path,'wb') as image:
+            image.write(output.getvalue())
+        result = await ai_core.identify_animal(output.getvalue())
+        print(result)
+
+        # print(type(result))
+        DB.save_to_db(
+            id=int(id),
+            result=result,
+            # Coordinate="312313123, 123123123123",
+            # City="Bandung",
+            Province="Wild",
+            # Country="Indonesia"
+        )
+        component.get_nav("wildex")(None)
+        component.page.update()
+    
+
+
 
 
     def set_wildex_popup():
@@ -74,7 +112,7 @@ def build_camera_result(data):
                 )
             ]
         ),
-        on_click= set_wildex_popup 
+        on_click= animal#set_wildex_popup 
     )
 
     def popup_item(name,icon_path,function):
@@ -106,27 +144,13 @@ def build_camera_result(data):
             on_click= function
         )
 
-
-    async def animal():
-        print("processingg !!!!!")
-        id = datetime.now().strftime("%Y%m%d%H%M%S")
-        path = f"{image_dir}/{id}.jpg"
-        with open(path, "wb") as f:
-            f.write(component.temp_image)
-        result = await ai_core.identify_animal(component.temp_image)
-        print(result)
-
-        # print(type(result))
-        DB.save_to_db(
-            id=int(id),
-            result=result,
-            Coordinate="312313123, 123123123123",
-            City="Bandung",
-            Province="West-Java",
-            Country="Indonesia"
+    status = ft.Container(
+        visible=False,
+        content=ft.Text(
+            "Loading",
+            size=65
         )
-        component.page.update()
-        component.get_nav("on_card_click",["Wildex","West-Java",int(id)])(None)
+    )
 
 
     wildex_popup = ft.Container(
@@ -162,7 +186,7 @@ def build_camera_result(data):
                     wildex_popup
                 ]
             ),
-    
+            status,    
             ft.Container(
                 alignment=ft.Alignment.CENTER_LEFT,
                 bgcolor="#ffffff",

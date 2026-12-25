@@ -68,6 +68,7 @@ def build_camera_view():
     async def capture_picture(e):
         print("clicked")
 
+        camera_button.disabled = True
 
         data = await preview.take_picture()
         await preview.pause_preview()

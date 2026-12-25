@@ -40,8 +40,8 @@ def build_detail_view(data):
                         size=14
                     ),
                     ft.Text(
-                        # f"{wild["id"]}",
-                        "2026-12-22-14.05",
+                        f"{wild["id"]}",
+                        # "2026-12-22-14.05",
                         weight=ft.FontWeight.W_500,
                         color="#483B46",
                         size=14

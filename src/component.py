@@ -8,7 +8,6 @@ temp_image: bytes
 def card_tag(name, id):
     return f"card-{name}-{id}"
 
-
 def build_wild_image(region_name, wild_id, sizeX, sizeY = None):
     
     if sizeY == None:
@@ -33,12 +32,21 @@ def build_wild_image(region_name, wild_id, sizeX, sizeY = None):
         )
     )
 
-
-
-def get_image_path():   
+def get_db_path():
     data_dir = os.getenv("FLET_APP_STORAGE_DATA", ".")
-    return os.path.join(data_dir, "wild_image")
+    os.makedirs(data_dir, exist_ok=True)
 
+    return os.path.join(data_dir, "wildex.db")
+
+
+
+def get_image_path():
+    data_dir = os.getenv("FLET_APP_STORAGE_DATA", ".")
+    image_dir = os.path.join(data_dir, "wild_image")
+
+    os.makedirs(image_dir, exist_ok=True)
+
+    return image_dir
 
 
 def build_journal_image(journal_id, sizeX, sizeY = None):
@@ -179,7 +187,7 @@ def get_nav(name, data = []):
 
     else:
         print(f"ERROR unknown navigation name: {name}")
-    raise ValueError("unknown navigation name: {name}")
+    # raise ValueError("unknown navigation name: {name}")
 
 def get_wildex_navbar():
     return ft.Container(
