@@ -1,10 +1,10 @@
-import dotenv
 import os
 import httpx
 import base64, json, io
 import asyncio
 
-dotenv.load_dotenv()
+
+HACKCLUB_API = os.getenv("HACKCLUB_API", "")
 
 URL = "https://ai.hackclub.com/proxy/v1/chat/completions"
 MODEL = "google/gemini-3.8-flash" #"openai/gpt-5.4-nano"
@@ -39,7 +39,7 @@ async def identify_animal(photo:bytes):
         async with httpx.AsyncClient(timeout=60) as client:
             r = await client.post(
                 url=URL,
-                headers={"Authorization": f"Bearer {os.getenv("HACKCLUB-API")}"},
+                headers={"Authorization": f"Bearer {HACKCLUB_API}"},
                 json={
                     "model": MODEL,
                     "response_format": {"type": "json_object"},

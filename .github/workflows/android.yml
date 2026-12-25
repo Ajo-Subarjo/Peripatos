@@ -1,4 +1,3 @@
-
 name: Build Peripatos Android
 
 on:
@@ -13,6 +12,36 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Inject API key
+        env:
+          HACKCLUB_API: ${{ secrets.HACKCLUB_API }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          api_key = os.environ.get("HACKCLUB_API")
+          if not api_key:
+              raise RuntimeError("HACKCLUB_API secret is missing!")
+
+          path = Path("src/ai_core.py")
+          content = path.read_text(encoding="utf-8")
+
+          placeholder = 'HACKCLUB_API = "API_KEY_PLACEHOLDER"'
+
+          if placeholder not in content:
+              raise RuntimeError("API key placeholder not found!")
+
+          content = content.replace(
+              placeholder,
+              "HACKCLUB_API = " + repr(api_key),
+              1
+          )
+
+          path.write_text(content, encoding="utf-8")
+          print("API key injected successfully.")
+          PY
 
       - name: Build APK
         uses: flet-dev/flet-build-action@v1

@@ -15,6 +15,7 @@ def get_conn():
     return conn
 
 def init_db():
+    
     with get_conn() as conn:
         conn.executescript("""
             CREATE TABLE IF NOT EXISTS wild (
