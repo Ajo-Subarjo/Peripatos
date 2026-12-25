@@ -9,3 +9,6 @@ And in some device when spamming the camera button will getting error. but if yo
 This app is using python with flet module and for the ai provider i use from hackclub
 
 it took so long to make this app beacuse this is my first time using flet and it so confusing at first 
+
+vidio example
+https://youtube.com/shorts/CPVk3HfBazI?feature=share
